@@ -1,0 +1,22 @@
+{
+  "name": "fixmate",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FixMate – Complete Smart Local Service Booking Platform (Find • Book • Get It Fixed)",
+  "scripts": {
+    "dev": "concurrently -n server,client -c \"#FF6B00,#38BDF8\" \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "dev:server": "npm run dev --prefix server",
+    "dev:client": "npm run dev --prefix client",
+    "build": "npm run build --prefix server && npm run build --prefix client",
+    "start": "npm run start --prefix server",
+    "db:generate": "npm run db:generate --prefix server",
+    "db:push": "npm run db:push --prefix server",
+    "db:migrate": "npm run db:migrate --prefix server",
+    "db:seed": "npm run db:seed --prefix server",
+    "setup": "npm install --prefix server && npm install --prefix client && npm run db:generate && npm run db:push && npm run db:seed"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
+

@@ -1,0 +1,270 @@
+// FixMate Prisma Schema (Local Development — SQLite)
+// For production PostgreSQL, see schema.postgresql.prisma and README.md.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                  String    @id @default(cuid())
+  name                String
+  email               String    @unique
+  phone               String
+  passwordHash        String
+  role                String    @default("CUSTOMER") // CUSTOMER | TECHNICIAN | ADMIN
+  avatarUrl           String?
+  preferredCity       String    @default("Karur")
+  emailNotifications  Boolean   @default(true)
+  smsNotifications    Boolean   @default(true)
+  isActive            Boolean   @default(true)
+  resetToken          String?
+  resetTokenExpiresAt DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  customerProfile   CustomerProfile?
+  technicianProfile TechnicianProfile?
+  addresses         Address[]
+  customerBookings  Booking[]          @relation("CustomerBookings")
+  reviewsGiven      Review[]           @relation("CustomerReviews")
+  notifications     Notification[]
+
+  @@index([role])
+  @@index([preferredCity])
+}
+
+model CustomerProfile {
+  id                 String   @id @default(cuid())
+  userId             String   @unique
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  defaultAddressText String?
+  recentlyViewedJson String   @default("[]") // JSON array of category/service slugs
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model TechnicianProfile {
+  id               String   @id @default(cuid())
+  userId           String   @unique
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  specialization   String
+  experienceYears  Int      @default(1)
+  bio              String
+  startingPrice    Int      @default(299)
+  serviceLocations String   @default("[\"Karur\"]") // JSON array of Tamil Nadu cities
+  isAvailable      Boolean  @default(true)
+  approvalStatus   String   @default("PENDING") // PENDING | APPROVED | REJECTED
+  rejectionReason  String?
+  isDemo           Boolean  @default(false)
+  idProofUrl       String?
+  certificateUrl   String?
+  ratingAvg        Float    @default(0)
+  reviewCount      Int      @default(0)
+  completedJobs    Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  categories   TechnicianCategory[]
+  availability Availability[]
+  bookings     Booking[]            @relation("TechnicianBookings")
+  reviews      Review[]             @relation("TechnicianReviews")
+
+  @@index([approvalStatus])
+  @@index([isAvailable])
+}
+
+model ServiceCategory {
+  id            String   @id @default(cuid())
+  name          String   @unique
+  slug          String   @unique
+  description   String
+  icon          String   @default("Wrench")
+  startingPrice Int      @default(199)
+  imageUrl      String?
+  isActive      Boolean  @default(true)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  services    Service[]
+  technicians TechnicianCategory[]
+  bookings    Booking[]
+
+  @@index([isActive, sortOrder])
+}
+
+model TechnicianCategory {
+  id           String            @id @default(cuid())
+  technicianId String
+  categoryId   String
+  technician   TechnicianProfile @relation(fields: [technicianId], references: [id], onDelete: Cascade)
+  category     ServiceCategory   @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([technicianId, categoryId])
+}
+
+model Service {
+  id           String          @id @default(cuid())
+  categoryId   String
+  category     ServiceCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  name         String
+  slug         String          @unique
+  description  String
+  basePrice    Int
+  durationMins Int             @default(60)
+  isPopular    Boolean         @default(false)
+  isActive     Boolean         @default(true)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  bookings Booking[]
+
+  @@index([categoryId])
+}
+
+model Address {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label     String   @default("Home") // Home | Work | Other
+  line1     String
+  line2     String?
+  landmark  String?
+  city      String
+  state     String   @default("Tamil Nadu")
+  pincode   String
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  bookings Booking[]
+
+  @@index([userId])
+}
+
+model Booking {
+  id                 String             @id @default(cuid())
+  bookingCode        String             @unique
+  customerId         String
+  customer           User               @relation("CustomerBookings", fields: [customerId], references: [id])
+  technicianId       String?
+  technician         TechnicianProfile? @relation("TechnicianBookings", fields: [technicianId], references: [id])
+  categoryId         String
+  category           ServiceCategory    @relation(fields: [categoryId], references: [id])
+  serviceId          String
+  service            Service            @relation(fields: [serviceId], references: [id])
+  addressId          String?
+  address            Address?           @relation(fields: [addressId], references: [id], onDelete: SetNull)
+  serviceAddressText String
+  city               String
+  scheduledDate      String // YYYY-MM-DD
+  timeSlot           String // e.g., "10:00 AM - 12:00 PM"
+  problemDescription String
+  problemImagesJson  String             @default("[]")
+  autoAssign         Boolean            @default(false)
+  status             String             @default("Pending")
+  // Pending | Confirmed | Technician Assigned | On The Way | Service Started | Completed | Cancelled
+  statusHistoryJson  String             @default("[]")
+  cancellationReason String?
+  technicianNotes    String?
+  serviceCharge      Int
+  visitCharge        Int                @default(99)
+  taxAmount          Int                @default(0)
+  discountAmount     Int                @default(0)
+  totalAmount        Int
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  payment Payment?
+  review  Review?
+
+  @@index([customerId])
+  @@index([technicianId])
+  @@index([status])
+  @@index([city])
+}
+
+model Payment {
+  id               String    @id @default(cuid())
+  bookingId        String    @unique
+  booking          Booking   @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  method           String    @default("CASH_ON_SERVICE") // CASH_ON_SERVICE | ONLINE_TEST
+  status           String    @default("PENDING") // PENDING | DEMO_CONFIRMED | PAID_TEST | FAILED | REFUNDED
+  amount           Int
+  currency         String    @default("INR")
+  isDemo           Boolean   @default(true)
+  gateway          String    @default("CASH") // CASH | RAZORPAY_TEST
+  gatewayOrderId   String?
+  gatewayPaymentId String?
+  notes            String?
+  paidAt           DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}
+
+model Review {
+  id           String            @id @default(cuid())
+  bookingId    String            @unique
+  booking      Booking           @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  customerId   String
+  customer     User              @relation("CustomerReviews", fields: [customerId], references: [id])
+  technicianId String
+  technician   TechnicianProfile @relation("TechnicianReviews", fields: [technicianId], references: [id], onDelete: Cascade)
+  rating       Int
+  comment      String
+  isVisible    Boolean           @default(true)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  @@index([technicianId])
+}
+
+model Availability {
+  id           String            @id @default(cuid())
+  technicianId String
+  technician   TechnicianProfile @relation(fields: [technicianId], references: [id], onDelete: Cascade)
+  dayOfWeek    Int // 0 = Sun ... 6 = Sat
+  startTime    String // "08:00"
+  endTime      String // "20:00"
+  isActive     Boolean           @default(true)
+
+  @@unique([technicianId, dayOfWeek])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String
+  type      String   @default("INFO") // INFO | BOOKING | PAYMENT | APPROVAL | REVIEW
+  link      String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, isRead])
+}
+
+model PlatformSetting {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  value       String
+  description String?
+  updatedAt   DateTime @updatedAt
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  subject   String
+  message   String
+  createdAt DateTime @default(now())
+}
+

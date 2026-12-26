@@ -1,0 +1,194 @@
+@import "tailwindcss";
+
+@theme {
+  --color-fm-bg: #0D0D0D;
+  --color-fm-surface: #141414;
+  --color-fm-card: #1A1A1A;
+  --color-fm-card-hover: #222222;
+  --color-fm-border: #333333;
+  --color-fm-border-soft: #262626;
+  --color-fm-orange: #FF6B00;
+  --color-fm-orange-hover: #FF8224;
+  --color-fm-orange-dim: #CC5500;
+  --color-fm-muted: #64748B;
+  --color-fm-subtle: #94A3B8;
+  --font-display: "Montserrat", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", "Montserrat", system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: #0D0D0D;
+    color: #FFFFFF;
+    font-family: "Inter", "Montserrat", system-ui, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #0D0D0D;
+    color: #FFFFFF;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: "Montserrat", "Inter", system-ui, sans-serif;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0D0D0D;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2c2c2c;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #FF6B00;
+  }
+}
+
+.fm-card {
+  background-color: #1A1A1A;
+  border: 1px solid #333333;
+  border-radius: 1rem;
+  transition: border-color 200ms ease, transform 200ms ease, box-shadow 200ms ease;
+}
+
+.fm-card-interactive:hover {
+  border-color: rgba(255, 107, 0, 0.55);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px -12px rgba(255, 107, 0, 0.18);
+}
+
+.fm-input {
+  width: 100%;
+  background-color: #121212;
+  border: 1px solid #333333;
+  border-radius: 0.75rem;
+  padding: 0.72rem 0.95rem;
+  color: #FFFFFF;
+  font-size: 0.925rem;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.fm-input::placeholder {
+  color: #64748B;
+}
+
+.fm-input:focus {
+  outline: none;
+  border-color: #FF6B00;
+  box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.15);
+}
+
+.fm-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: #FF6B00;
+  color: #FFFFFF;
+  font-weight: 600;
+  border-radius: 0.75rem;
+  padding: 0.72rem 1.35rem;
+  transition: background-color 180ms ease, transform 150ms ease, box-shadow 180ms ease;
+  cursor: pointer;
+}
+
+.fm-btn-primary:hover:not(:disabled) {
+  background-color: #FF8224;
+  box-shadow: 0 8px 24px -8px rgba(255, 107, 0, 0.55);
+}
+
+.fm-btn-primary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.fm-btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.fm-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: #1A1A1A;
+  color: #FFFFFF;
+  font-weight: 500;
+  border: 1px solid #333333;
+  border-radius: 0.75rem;
+  padding: 0.72rem 1.35rem;
+  transition: border-color 180ms ease, background-color 180ms ease;
+  cursor: pointer;
+}
+
+.fm-btn-secondary:hover:not(:disabled) {
+  border-color: #FF6B00;
+  background-color: #222222;
+}
+
+.fm-btn-secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.45s ease-out both;
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 4.5s ease-in-out infinite;
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(1.2);
+    opacity: 0;
+  }
+}
+
+.bg-hero-grid {
+  background-image:
+    radial-gradient(circle at 75% 35%, rgba(255, 107, 0, 0.16), transparent 46%),
+    radial-gradient(circle at 18% 80%, rgba(255, 107, 0, 0.08), transparent 40%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: auto, auto, 48px 48px, 48px 48px;
+}
+
+.glass-nav {
+  background-color: rgba(13, 13, 13, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
